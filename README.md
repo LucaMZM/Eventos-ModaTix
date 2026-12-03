@@ -11,25 +11,13 @@ ModaTix es una aplicacion web para descubrir, filtrar y consultar eventos de mod
 
 La app esta pensada como una experiencia de agenda y shop de eventos: desde el home se pueden explorar eventos destacados, ciudades, marcas, modelos y eventos populares; desde el shop se pueden aplicar filtros dependientes, ordenar resultados, ver eventos en mapa, abrir detalles completos y descubrir eventos relacionados.
 
-## Indice
-
-- [Despliegue con Docker](#despliegue-con-docker)
-- [Caracteristicas principales](#caracteristicas-principales)
-- [Stack tecnologico](#stack-tecnologico)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Modelo de datos](#modelo-de-datos)
-- [Rutas principales](#rutas-principales)
-- [Flujo funcional](#flujo-funcional)
-- [Scripts SQL incluidos](#scripts-sql-incluidos)
-- [Archivos clave](#archivos-clave)
-- [Proximas mejoras](#proximas-mejoras)
-- [Autor](#autor)
-
 ## Despliegue con Docker
 
-### Puesta en marcha con las imágenes publicadas
+### Requisitos previos
 
-Instala Docker Desktop o Docker Engine con Docker Compose v2. Abre una terminal y ejecuta estos comandos. GHCR entrega la imagen correspondiente a AMD64 (Intel/AMD) o ARM64 (Apple Silicon).
+Instala **Git** y **Docker Compose v2**, disponible con Docker Desktop o como complemento de Docker Engine. PHP y MySQL se ejecutan en los contenedores. Puedes prescindir de instalar PHP, MySQL y XAMPP en tu equipo. Las imágenes son públicas y se descargan sin iniciar sesión en GitHub.
+
+### Puesta en marcha con las imágenes publicadas
 
 ```bash
 git clone https://github.com/LucaMZM/Eventos-ModaTix.git
@@ -37,11 +25,27 @@ cd Eventos-ModaTix
 cp .env.example .env
 docker compose pull
 docker compose up -d --no-build
+docker compose ps
 ```
 
-En PowerShell, usa `Copy-Item .env.example .env` para copiar la plantilla. El archivo `.env.example` incluye credenciales de demostración listas para ejecutar la práctica en local. Son públicas y no son adecuadas para producción.
+1. `git clone` descarga el repositorio en tu equipo.
+2. `cd Eventos-ModaTix` entra en la carpeta del proyecto.
+3. `cp .env.example .env` copia la configuración local de ejemplo. En PowerShell, usa `Copy-Item .env.example .env`.
+4. `docker compose pull` descarga de GHCR las imágenes de la aplicación y la base de datos para tu arquitectura (AMD64 o ARM64).
+5. `docker compose up -d --no-build` inicia los servicios en segundo plano usando las imágenes descargadas.
+6. `docker compose ps` muestra el estado de los servicios.
 
-Cuando MySQL termine de cargar los datos y Apache arranque, abre [ModaTix en localhost:8080](http://localhost:8080). Puedes comprobar el estado con `docker compose ps`. En **Shop**, filtra por Valencia y abre un evento para ver su galería. Las imágenes remotas, los mapas y las bibliotecas de los CDN requieren conexión a Internet.
+Cuando MySQL termine de cargar los datos y Apache arranque, la aplicación estará disponible en [http://localhost:8080](http://localhost:8080). En **Shop**, filtra por Valencia y abre un evento para ver su galería. Las imágenes remotas, los mapas y las bibliotecas de los CDN requieren conexión a Internet.
+
+El archivo `.env.example` incluye credenciales de demostración listas para ejecutar la práctica en local. Son públicas y no son adecuadas para producción.
+
+### Detener, volver a arrancar y consultar los logs
+
+Ejecuta estos comandos desde la carpeta del proyecto.
+
+- `docker compose down` detiene y elimina los contenedores del proyecto y conserva los datos de MySQL.
+- `docker compose up -d --no-build` vuelve a arrancar el proyecto en segundo plano.
+- `docker compose logs app db` muestra los registros de la aplicación y de MySQL.
 
 ### Cómo se conectan los dos servicios
 
@@ -49,13 +53,6 @@ Cuando MySQL termine de cargar los datos y Apache arranque, abre [ModaTix en loc
 - `db` usa MySQL 8.4. PHP usa `db` como nombre de host en la red privada que crea Compose. El puerto de MySQL queda dentro de Docker.
 - El healthcheck consulta la tabla `events` por TCP con el usuario de la aplicación. Compose arranca `app` cuando `db` llega a `healthy`.
 - El volumen `mysql_data` conserva la base al ejecutar `docker compose down`. Al arrancar de nuevo, MySQL reutiliza los datos y las credenciales creadas en el primer inicio.
-
-Para ver los registros o detener el proyecto, usa estos comandos.
-
-```bash
-docker compose logs app db
-docker compose down
-```
 
 ### Construir desde el código
 
@@ -74,6 +71,20 @@ docker login ghcr.io -u lucamzm
 docker buildx build --platform linux/amd64,linux/arm64 --push -t ghcr.io/lucamzm/modatix-app:1.0 .
 docker buildx build --platform linux/amd64,linux/arm64 --push -t ghcr.io/lucamzm/modatix-db:1.0 -f DB/Dockerfile .
 ```
+
+## Indice
+
+- [Despliegue con Docker](#despliegue-con-docker)
+- [Caracteristicas principales](#caracteristicas-principales)
+- [Stack tecnologico](#stack-tecnologico)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Modelo de datos](#modelo-de-datos)
+- [Rutas principales](#rutas-principales)
+- [Flujo funcional](#flujo-funcional)
+- [Scripts SQL incluidos](#scripts-sql-incluidos)
+- [Archivos clave](#archivos-clave)
+- [Proximas mejoras](#proximas-mejoras)
+- [Autor](#autor)
 
 ## Caracteristicas principales
 
