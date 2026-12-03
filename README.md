@@ -13,17 +13,67 @@ La app esta pensada como una experiencia de agenda y shop de eventos: desde el h
 
 ## Indice
 
+- [Despliegue con Docker](#despliegue-con-docker)
 - [Caracteristicas principales](#caracteristicas-principales)
 - [Stack tecnologico](#stack-tecnologico)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Modelo de datos](#modelo-de-datos)
-- [Instalacion en local](#instalacion-en-local)
 - [Rutas principales](#rutas-principales)
 - [Flujo funcional](#flujo-funcional)
 - [Scripts SQL incluidos](#scripts-sql-incluidos)
 - [Archivos clave](#archivos-clave)
 - [Proximas mejoras](#proximas-mejoras)
 - [Autor](#autor)
+
+## Despliegue con Docker
+
+### Puesta en marcha con las imágenes publicadas
+
+Instala Docker Desktop o Docker Engine con Docker Compose v2. Abre una terminal y ejecuta estos comandos. GHCR entrega la imagen correspondiente a AMD64 (Intel/AMD) o ARM64 (Apple Silicon).
+
+```bash
+git clone https://github.com/LucaMZM/Eventos-ModaTix.git
+cd Eventos-ModaTix
+cp .env.example .env
+docker compose pull
+docker compose up -d --no-build
+```
+
+En PowerShell, usa `Copy-Item .env.example .env` para copiar la plantilla. El archivo `.env.example` incluye credenciales de demostración listas para ejecutar la práctica en local. Son públicas y no son adecuadas para producción.
+
+Cuando MySQL termine de cargar los datos y Apache arranque, abre [ModaTix en localhost:8080](http://localhost:8080). Puedes comprobar el estado con `docker compose ps`. En **Shop**, filtra por Valencia y abre un evento para ver su galería. Las imágenes remotas, los mapas y las bibliotecas de los CDN requieren conexión a Internet.
+
+### Cómo se conectan los dos servicios
+
+- `app` usa PHP 8.4 con Apache y `pdo_mysql`. El puerto 8080 del equipo apunta al puerto 80 de Apache.
+- `db` usa MySQL 8.4. PHP usa `db` como nombre de host en la red privada que crea Compose. El puerto de MySQL queda dentro de Docker.
+- El healthcheck consulta la tabla `events` por TCP con el usuario de la aplicación. Compose arranca `app` cuando `db` llega a `healthy`.
+- El volumen `mysql_data` conserva la base al ejecutar `docker compose down`. Al arrancar de nuevo, MySQL reutiliza los datos y las credenciales creadas en el primer inicio.
+
+Para ver los registros o detener el proyecto, usa estos comandos.
+
+```bash
+docker compose logs app db
+docker compose down
+```
+
+### Construir desde el código
+
+Tras clonar el repositorio y copiar la plantilla a `.env`, puedes construir las imágenes para la arquitectura de tu equipo.
+
+```bash
+docker compose up -d --build --wait
+```
+
+### Publicar imágenes multiarquitectura
+
+Desde la raíz del proyecto, inicia sesión en GHCR con un token clásico de GitHub con permiso `write:packages` y publica las dos imágenes con Docker Buildx. Después, abre **Package settings** en cada paquete y elige **Change visibility → Public** para habilitar las descargas anónimas. La etiqueta OCI `org.opencontainers.image.source` vincula cada imagen con este repositorio. [Autenticación en GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry) · [Visibilidad de paquetes](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
+
+```bash
+docker login ghcr.io -u lucamzm
+docker buildx build --platform linux/amd64,linux/arm64 --push -t ghcr.io/lucamzm/modatix-app:1.0 .
+docker buildx build --platform linux/amd64,linux/arm64 --push -t ghcr.io/lucamzm/modatix-db:1.0 -f DB/Dockerfile .
+```
 
 ## Caracteristicas principales
 
@@ -81,7 +131,7 @@ La app esta pensada como una experiencia de agenda y shop de eventos: desde el h
 | Carruseles | Swiper |
 | Mapas | Leaflet y OpenStreetMap |
 | Iconos | Material Symbols y Font Awesome |
-| Entorno local | XAMPP |
+| Entorno local | Docker Compose, con Apache y MySQL 8.4 |
 
 ## Estructura del proyecto
 
@@ -93,7 +143,11 @@ Eventos ModaTix/
 │   ├── ADD_EVENT_GEO_FILTER.sql
 │   ├── ADD_EVENT_PRICE_FILTER.sql
 │   ├── ADD_EVENTS_PAGINATION_SCROLL.sql
-│   └── UPDATE_IMAGE_URLS.sql
+│   ├── UPDATE_IMAGE_URLS.sql
+│   └── Dockerfile
+├── Dockerfile
+├── compose.yml
+├── .env.example
 ├── index.php
 ├── model/
 │   └── connect.php
@@ -128,7 +182,7 @@ Eventos ModaTix/
 
 ## Modelo de datos
 
-La base de datos se llama `modatix` y esta definida en `DB/DB.sql`.
+La base de datos se llama `modatix` por defecto. MySQL la crea a partir de `MYSQL_DATABASE` y carga los seis scripts de `DB/` al inicializar el volumen.
 
 Tablas principales:
 
@@ -158,84 +212,6 @@ Campos importantes de `events`:
 | `visits` | Contador oculto para calcular eventos populares |
 | `featured` | Marca eventos destacados |
 | `event_date` | Ordenacion y visualizacion de fechas |
-
-## Instalacion en local
-
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/LucaMZM/Eventos-ModaTix.git
-```
-
-Si trabajas con XAMPP, coloca el proyecto dentro de `htdocs`.
-
-Ejemplo:
-
-```text
-/Applications/XAMPP/xamppfiles/htdocs/Eventos ModaTix
-```
-
-Tambien puede ejecutarse dentro de una carpeta superior, como:
-
-```text
-/Applications/XAMPP/xamppfiles/htdocs/CRUD_MVC1/Eventos ModaTix
-```
-
-### 2. Activar Apache y MySQL
-
-Desde el panel de XAMPP:
-
-- Inicia `Apache`.
-- Inicia `MySQL`.
-
-### 3. Crear la base de datos
-
-En phpMyAdmin crea una base de datos llamada:
-
-```text
-modatix
-```
-
-Despues importa:
-
-```text
-DB/DB.sql
-```
-
-Si partes de cero, `DB.sql` ya contiene la estructura principal y datos de ejemplo.
-
-### 4. Revisar la conexion
-
-El archivo de conexion esta en:
-
-```text
-model/connect.php
-```
-
-Configuracion actual:
-
-```php
-$host = '127.0.0.1';
-$dbLogin = "root";
-$pass = "";
-$db = "modatix";
-```
-
-Si tu MySQL usa otra contrasena, puerto o usuario, actualiza esos valores.
-
-### 5. Abrir la aplicacion
-
-Si el proyecto esta directamente dentro de `htdocs`:
-
-```text
-http://localhost/Eventos%20ModaTix/
-```
-
-Si esta dentro de `CRUD_MVC1`:
-
-```text
-http://localhost/CRUD_MVC1/Eventos%20ModaTix/
-```
 
 ## Rutas principales
 
@@ -290,20 +266,16 @@ La entrada principal es `index.php`, que decide que cabecera cargar y delega el 
 
 ## Scripts SQL incluidos
 
-| Archivo | Uso |
-| --- | --- |
-| `DB/DB.sql` | Script principal para crear la base de datos completa |
-| `DB/ADD_EVENT_PRICE_FILTER.sql` | Script incremental para anadir/migrar precio de entrada |
-| `DB/ADD_EVENT_GEO_FILTER.sql` | Script incremental para anadir latitud y longitud |
-| `DB/ADD_EVENT_EXTRAS.sql` | Script incremental para extras de eventos |
-| `DB/ADD_EVENTS_PAGINATION_SCROLL.sql` | Script incremental con eventos extra, imagenes y relaciones |
-| `DB/UPDATE_IMAGE_URLS.sql` | Actualizacion de imagenes remotas |
+El Dockerfile de MySQL copia los seis scripts a `/docker-entrypoint-initdb.d/` con prefijos numéricos. MySQL los ejecuta en este orden al inicializar un volumen vacío.
 
-Recomendacion:
-
-Si instalas el proyecto por primera vez, importa `DB/DB.sql`.
-
-Si ya tenias una base antigua, usa los scripts incrementales que correspondan.
+| Orden | Archivo | Qué hace |
+| --- | --- | --- |
+| 01 | `DB/DB.sql` | Crea las tablas principales y carga los tres eventos base con sus relaciones. |
+| 02 | `DB/ADD_EVENT_PRICE_FILTER.sql` | Comprueba la columna de precio y adapta valores de esquemas anteriores. |
+| 03 | `DB/ADD_EVENT_GEO_FILTER.sql` | Comprueba las columnas de latitud y longitud y completa coordenadas. |
+| 04 | `DB/ADD_EVENT_EXTRAS.sql` | Crea las tablas de extras y vincula los extras a los eventos base. |
+| 05 | `DB/UPDATE_IMAGE_URLS.sql` | Actualiza las imágenes de los datos base. |
+| 06 | `DB/ADD_EVENTS_PAGINATION_SCROLL.sql` | Añade 15 eventos con sus relaciones, portadas y galerías. |
 
 ## Archivos clave
 

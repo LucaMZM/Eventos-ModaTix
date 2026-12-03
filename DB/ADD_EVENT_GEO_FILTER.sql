@@ -1,10 +1,23 @@
-USE modatix;
+-- En una versión anterior del esquema, las coordenadas pueden no existir.
+SET @add_lat = IF(
+    EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events' AND COLUMN_NAME = 'lat'),
+    'DO 0',
+    'ALTER TABLE events ADD COLUMN lat DECIMAL(10,8) NULL AFTER ticket_price'
+);
+PREPARE stmt FROM @add_lat;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
-ALTER TABLE events
-    ADD COLUMN IF NOT EXISTS lat DECIMAL(10,8) NULL AFTER ticket_price;
-
-ALTER TABLE events
-    ADD COLUMN IF NOT EXISTS lon DECIMAL(11,8) NULL AFTER lat;
+SET @add_lon = IF(
+    EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events' AND COLUMN_NAME = 'lon'),
+    'DO 0',
+    'ALTER TABLE events ADD COLUMN lon DECIMAL(11,8) NULL AFTER lat'
+);
+PREPARE stmt FROM @add_lon;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
 UPDATE events
 SET lat = 39.46990750, lon = -0.37628810

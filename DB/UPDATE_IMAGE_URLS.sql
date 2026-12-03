@@ -1,4 +1,4 @@
-USE modatix;
+START TRANSACTION;
 
 UPDATE cities
 SET city_image = 'https://images.unsplash.com/photo-1627764164847-eb86d3ed27c9?auto=format&fit=crop&w=1920&q=80'
@@ -103,3 +103,5 @@ WHERE id_image = 3;
 UPDATE event_images
 SET image_url = 'https://cdn.pixabay.com/photo/2016/11/21/16/55/high-heels-1846436_1280.jpg'
 WHERE id_image = 4;
+
+COMMIT;

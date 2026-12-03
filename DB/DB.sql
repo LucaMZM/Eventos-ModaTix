@@ -1,10 +1,6 @@
-DROP DATABASE IF EXISTS modatix;
-CREATE DATABASE modatix CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE modatix;
-
+-- La imagen oficial de MySQL crea y selecciona MYSQL_DATABASE.
+ALTER DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET NAMES utf8mb4;
-SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';
-START TRANSACTION;
 
 CREATE TABLE cities (
     id_city INT AUTO_INCREMENT PRIMARY KEY,
@@ -128,20 +124,7 @@ CREATE TABLE event_images (
     FOREIGN KEY (id_event) REFERENCES events(id_event) ON DELETE CASCADE
 );
 
-CREATE TABLE extras (
-    id_extra INT AUTO_INCREMENT PRIMARY KEY,
-    extra_name VARCHAR(100) NOT NULL,
-    icon_class VARCHAR(120) NOT NULL,
-    UNIQUE KEY uk_extra_name (extra_name)
-);
-
-CREATE TABLE event_extras (
-    id_event INT NOT NULL,
-    id_extra INT NOT NULL,
-    PRIMARY KEY (id_event, id_extra),
-    FOREIGN KEY (id_event) REFERENCES events(id_event) ON DELETE CASCADE,
-    FOREIGN KEY (id_extra) REFERENCES extras(id_extra) ON DELETE CASCADE
-);
+START TRANSACTION;
 
 INSERT INTO cities (city_name, city_image, description) VALUES
 ('Valencia', 'https://fotografias-2.larazon.es/clipping/cmsimages02/2024/11/12/EE5B4C33-FBBD-408D-91FE-0E884FC9506B/valencia_98.jpg?crop=612,344,x0,y31&width=1900&height=1069&optimize=low&format=webply', 'Ciudad mediterránea con gran actividad cultural y de moda'),
@@ -217,29 +200,5 @@ INSERT INTO event_images (id_event, image_url, alt_text) VALUES
 (1, 'view/img/background.png', 'Backstage del evento'),
 (2, 'view/img/background.png', 'Presentación de colección'),
 (3, 'view/img/background.png', 'Gala urbana nocturna');
-
-INSERT INTO extras (extra_name, icon_class) VALUES
-('Piscina', 'fa-solid fa-water-ladder'),
-('Jardín', 'fa-solid fa-tree'),
-('WiFi', 'fa-solid fa-wifi'),
-('Parking', 'fa-solid fa-square-parking'),
-('Bar', 'fa-solid fa-martini-glass-citrus'),
-('VIP', 'fa-solid fa-crown'),
-('Backstage', 'fa-solid fa-shirt'),
-('Fotografía', 'fa-solid fa-camera-retro');
-
-INSERT INTO event_extras (id_event, id_extra) VALUES
-(1, 1),
-(1, 2),
-(1, 3),
-(1, 4),
-(1, 6),
-(2, 3),
-(2, 4),
-(2, 5),
-(2, 7),
-(3, 3),
-(3, 6),
-(3, 8);
 
 COMMIT;

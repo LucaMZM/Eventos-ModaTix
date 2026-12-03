@@ -1,7 +1,13 @@
-USE modatix;
-
-ALTER TABLE events
-    ADD COLUMN IF NOT EXISTS ticket_price DECIMAL(10,2) NULL AFTER short_description;
+-- En una versión anterior del esquema, ticket_price puede no existir.
+SET @add_ticket_price = IF(
+    EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events' AND COLUMN_NAME = 'ticket_price'),
+    'DO 0',
+    'ALTER TABLE events ADD COLUMN ticket_price DECIMAL(10,2) NULL AFTER short_description'
+);
+PREPARE stmt FROM @add_ticket_price;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
 -- Si existía una columna antigua `price`, migramos su valor a ticket_price
 SET @has_price := (
@@ -18,7 +24,7 @@ SET @sql_price := IF(
      SET ticket_price = price
      WHERE (ticket_price IS NULL OR ticket_price <= 0)
        AND price IS NOT NULL',
-    'SELECT 1'
+    'DO 0'
 );
 PREPARE stmt_price FROM @sql_price;
 EXECUTE stmt_price;
@@ -39,7 +45,7 @@ SET @sql_precio := IF(
      SET ticket_price = precio
      WHERE (ticket_price IS NULL OR ticket_price <= 0)
        AND precio IS NOT NULL',
-    'SELECT 1'
+    'DO 0'
 );
 PREPARE stmt_precio FROM @sql_precio;
 EXECUTE stmt_precio;

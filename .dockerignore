@@ -1,0 +1,16 @@
+.git
+.github
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+credentials*.json
+secrets*.json
+*.sqlite
+*.db
+*.backup
+*.sql.gz

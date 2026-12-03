@@ -1,5 +1,3 @@
-USE modatix;
-
 CREATE TABLE IF NOT EXISTS extras (
     id_extra INT AUTO_INCREMENT PRIMARY KEY,
     extra_name VARCHAR(100) NOT NULL,
@@ -15,6 +13,8 @@ CREATE TABLE IF NOT EXISTS event_extras (
     FOREIGN KEY (id_extra) REFERENCES extras(id_extra) ON DELETE CASCADE
 );
 
+START TRANSACTION;
+
 INSERT INTO extras (extra_name, icon_class) VALUES
 ('Piscina', 'fa-solid fa-water-ladder'),
 ('Jardín', 'fa-solid fa-tree'),
@@ -23,8 +23,8 @@ INSERT INTO extras (extra_name, icon_class) VALUES
 ('Bar', 'fa-solid fa-martini-glass-citrus'),
 ('VIP', 'fa-solid fa-crown'),
 ('Backstage', 'fa-solid fa-shirt'),
-('Fotografía', 'fa-solid fa-camera-retro')
-ON DUPLICATE KEY UPDATE icon_class = VALUES(icon_class);
+('Fotografía', 'fa-solid fa-camera-retro') AS nuevo
+ON DUPLICATE KEY UPDATE icon_class = nuevo.icon_class;
 
 INSERT IGNORE INTO event_extras (id_event, id_extra)
 SELECT 1, id_extra FROM extras WHERE extra_name IN ('Piscina', 'Jardín', 'WiFi', 'Parking', 'VIP');
@@ -34,3 +34,5 @@ SELECT 2, id_extra FROM extras WHERE extra_name IN ('WiFi', 'Parking', 'Bar', 'B
 
 INSERT IGNORE INTO event_extras (id_event, id_extra)
 SELECT 3, id_extra FROM extras WHERE extra_name IN ('WiFi', 'VIP', 'Fotografía');
+
+COMMIT;

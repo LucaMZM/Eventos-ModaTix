@@ -1,6 +1,5 @@
-USE modatix;
-
 -- Dataset ampliado para paginación (6 por página) y bloque de eventos similares por ciudad.
+START TRANSACTION;
 
 INSERT INTO events (
     id_city, id_venue, id_event_type, id_brand,
@@ -363,7 +362,7 @@ INSERT INTO event_categories (id_event, id_category)
 SELECT e.id_event, 1 FROM events e WHERE e.slug = 'barcelona-runway-closing'
 AND NOT EXISTS (SELECT 1 FROM event_categories ec WHERE ec.id_event = e.id_event AND ec.id_category = 1);
 
--- Imagen principal extra por evento
+-- Crear una imagen de galería si el evento todavía no tiene ninguna.
 INSERT INTO event_images (id_event, image_url, alt_text)
 SELECT e.id_event, 'view/img/background.png', 'Galería principal'
 FROM events e
@@ -375,84 +374,29 @@ WHERE e.slug IN (
     'valencia-premium-afterparty', 'madrid-atelier-open-day', 'barcelona-runway-closing'
 )
 AND NOT EXISTS (
-    SELECT 1 FROM event_images ei WHERE ei.id_event = e.id_event AND ei.alt_text = 'Galería principal'
+    SELECT 1 FROM event_images ei WHERE ei.id_event = e.id_event
 );
 
 -- Extras por evento
 INSERT INTO event_extras (id_event, id_extra)
-SELECT e.id_event, 3 FROM events e
+SELECT e.id_event, x.id_extra FROM events e
+JOIN extras x ON x.extra_name = 'WiFi'
 WHERE e.slug IN ('valencia-fashion-breakfast-ss26', 'madrid-editorial-showcase', 'barcelona-design-presentation', 'madrid-atelier-open-day')
-AND NOT EXISTS (SELECT 1 FROM event_extras ee WHERE ee.id_event = e.id_event AND ee.id_extra = 3);
+AND NOT EXISTS (SELECT 1 FROM event_extras ee WHERE ee.id_event = e.id_event AND ee.id_extra = x.id_extra);
 
 INSERT INTO event_extras (id_event, id_extra)
-SELECT e.id_event, 4 FROM events e
+SELECT e.id_event, x.id_extra FROM events e
+JOIN extras x ON x.extra_name = 'Parking'
 WHERE e.slug IN ('mediterranean-couture-night', 'madrid-runway-core', 'madrid-haute-couture-session', 'barcelona-runway-closing')
-AND NOT EXISTS (SELECT 1 FROM event_extras ee WHERE ee.id_event = e.id_event AND ee.id_extra = 4);
+AND NOT EXISTS (SELECT 1 FROM event_extras ee WHERE ee.id_event = e.id_event AND ee.id_extra = x.id_extra);
 
 INSERT INTO event_extras (id_event, id_extra)
-SELECT e.id_event, 6 FROM events e
+SELECT e.id_event, x.id_extra FROM events e
+JOIN extras x ON x.extra_name = 'VIP'
 WHERE e.slug IN ('valencia-vip-gala-summer', 'madrid-creative-gala', 'barcelona-night-gala-vip', 'valencia-premium-afterparty')
-AND NOT EXISTS (SELECT 1 FROM event_extras ee WHERE ee.id_event = e.id_event AND ee.id_extra = 6);
+AND NOT EXISTS (SELECT 1 FROM event_extras ee WHERE ee.id_event = e.id_event AND ee.id_extra = x.id_extra);
 
--- Normalización de imágenes para evitar usar assets de error (404/503) como portada o galería.
-UPDATE events e
-SET e.poster_image = CASE e.slug
-    WHEN 'valencia-fashion-breakfast-ss26' THEN 'https://cdn.pixabay.com/photo/2016/11/19/20/17/catwalk-1840941_1280.jpg'
-    WHEN 'mediterranean-couture-night' THEN 'https://cdn.pixabay.com/photo/2023/07/07/03/45/fashion-show-8111584_1280.jpg'
-    WHEN 'valencia-vip-gala-summer' THEN 'https://cdn.pixabay.com/photo/2020/03/11/13/30/fashion-4922161_1280.jpg'
-    WHEN 'madrid-editorial-showcase' THEN 'https://cdn.pixabay.com/photo/2022/01/25/06/50/fashion-6965393_1280.jpg'
-    WHEN 'madrid-runway-core' THEN 'https://cdn.pixabay.com/photo/2022/09/24/16/43/fashion-7476765_1280.jpg'
-    WHEN 'madrid-creative-gala' THEN 'https://cdn.pixabay.com/photo/2022/09/24/17/17/model-7476894_1280.jpg'
-    WHEN 'barcelona-design-presentation' THEN 'https://cdn.pixabay.com/photo/2016/11/21/16/55/high-heels-1846436_1280.jpg'
-    WHEN 'barcelona-street-runway' THEN 'https://cdn.pixabay.com/photo/2016/11/19/20/17/catwalk-1840941_1280.jpg'
-    WHEN 'barcelona-night-gala-vip' THEN 'https://cdn.pixabay.com/photo/2023/07/07/03/45/fashion-show-8111584_1280.jpg'
-    WHEN 'valencia-urban-drop-launch' THEN 'https://cdn.pixabay.com/photo/2020/03/11/13/30/fashion-4922161_1280.jpg'
-    WHEN 'madrid-haute-couture-session' THEN 'https://cdn.pixabay.com/photo/2022/01/25/06/50/fashion-6965393_1280.jpg'
-    WHEN 'barcelona-minimal-experience' THEN 'https://cdn.pixabay.com/photo/2022/09/24/16/43/fashion-7476765_1280.jpg'
-    WHEN 'valencia-premium-afterparty' THEN 'https://cdn.pixabay.com/photo/2022/09/24/17/17/model-7476894_1280.jpg'
-    WHEN 'madrid-atelier-open-day' THEN 'https://cdn.pixabay.com/photo/2016/11/21/16/55/high-heels-1846436_1280.jpg'
-    WHEN 'barcelona-runway-closing' THEN 'https://cdn.pixabay.com/photo/2016/11/19/20/17/catwalk-1840941_1280.jpg'
-    ELSE e.poster_image
-END
-WHERE e.slug IN (
-    'valencia-fashion-breakfast-ss26', 'mediterranean-couture-night', 'valencia-vip-gala-summer',
-    'madrid-editorial-showcase', 'madrid-runway-core', 'madrid-creative-gala',
-    'barcelona-design-presentation', 'barcelona-street-runway', 'barcelona-night-gala-vip',
-    'valencia-urban-drop-launch', 'madrid-haute-couture-session', 'barcelona-minimal-experience',
-    'valencia-premium-afterparty', 'madrid-atelier-open-day', 'barcelona-runway-closing'
-);
-
-UPDATE event_images ei
-INNER JOIN events e ON e.id_event = ei.id_event
-SET
-    ei.image_url = CASE e.slug
-        WHEN 'valencia-fashion-breakfast-ss26' THEN 'https://cdn.pixabay.com/photo/2022/09/24/16/43/fashion-7476765_1280.jpg'
-        WHEN 'mediterranean-couture-night' THEN 'https://cdn.pixabay.com/photo/2022/09/24/17/17/model-7476894_1280.jpg'
-        WHEN 'valencia-vip-gala-summer' THEN 'https://cdn.pixabay.com/photo/2016/11/21/16/55/high-heels-1846436_1280.jpg'
-        WHEN 'madrid-editorial-showcase' THEN 'https://cdn.pixabay.com/photo/2016/11/19/20/17/catwalk-1840941_1280.jpg'
-        WHEN 'madrid-runway-core' THEN 'https://cdn.pixabay.com/photo/2023/07/07/03/45/fashion-show-8111584_1280.jpg'
-        WHEN 'madrid-creative-gala' THEN 'https://cdn.pixabay.com/photo/2020/03/11/13/30/fashion-4922161_1280.jpg'
-        WHEN 'barcelona-design-presentation' THEN 'https://cdn.pixabay.com/photo/2022/01/25/06/50/fashion-6965393_1280.jpg'
-        WHEN 'barcelona-street-runway' THEN 'https://cdn.pixabay.com/photo/2022/09/24/16/43/fashion-7476765_1280.jpg'
-        WHEN 'barcelona-night-gala-vip' THEN 'https://cdn.pixabay.com/photo/2022/09/24/17/17/model-7476894_1280.jpg'
-        WHEN 'valencia-urban-drop-launch' THEN 'https://cdn.pixabay.com/photo/2016/11/21/16/55/high-heels-1846436_1280.jpg'
-        WHEN 'madrid-haute-couture-session' THEN 'https://cdn.pixabay.com/photo/2016/11/19/20/17/catwalk-1840941_1280.jpg'
-        WHEN 'barcelona-minimal-experience' THEN 'https://cdn.pixabay.com/photo/2023/07/07/03/45/fashion-show-8111584_1280.jpg'
-        WHEN 'valencia-premium-afterparty' THEN 'https://cdn.pixabay.com/photo/2020/03/11/13/30/fashion-4922161_1280.jpg'
-        WHEN 'madrid-atelier-open-day' THEN 'https://cdn.pixabay.com/photo/2022/01/25/06/50/fashion-6965393_1280.jpg'
-        WHEN 'barcelona-runway-closing' THEN 'https://cdn.pixabay.com/photo/2022/09/24/16/43/fashion-7476765_1280.jpg'
-        ELSE ei.image_url
-    END,
-    ei.alt_text = CONCAT('Galería evento #', e.id_event)
-WHERE e.slug IN (
-    'valencia-fashion-breakfast-ss26', 'mediterranean-couture-night', 'valencia-vip-gala-summer',
-    'madrid-editorial-showcase', 'madrid-runway-core', 'madrid-creative-gala',
-    'barcelona-design-presentation', 'barcelona-street-runway', 'barcelona-night-gala-vip',
-    'valencia-urban-drop-launch', 'madrid-haute-couture-session', 'barcelona-minimal-experience',
-    'valencia-premium-afterparty', 'madrid-atelier-open-day', 'barcelona-runway-closing'
-);
-
--- Curación visual avanzada (set final de portadas y galerías con imágenes más realistas/diversas).
+-- Portadas y primeras imágenes de galería del catálogo completo.
 UPDATE events e
 SET e.poster_image = CASE e.slug
     WHEN 'modatix-runway-valencia' THEN 'https://sananastasio.com/wp-content/uploads/pasarela.jpg'
@@ -581,3 +525,5 @@ SELECT e.id_event, 'https://diorama.dam-broadcast.com/cdn-cgi/image/width=3000,f
 FROM events e
 WHERE e.slug = 'valencia-vip-gala-summer'
   AND NOT EXISTS (SELECT 1 FROM event_images ei WHERE ei.id_event = e.id_event AND ei.image_url = 'https://diorama.dam-broadcast.com/cdn-cgi/image/width=3000,format=auto/pm_11872_754_754943-w4h9fejcqd-whr.jpg');
+
+COMMIT;
