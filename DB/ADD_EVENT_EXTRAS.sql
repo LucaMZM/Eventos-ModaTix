@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 CREATE TABLE IF NOT EXISTS extras (
     id_extra INT AUTO_INCREMENT PRIMARY KEY,
     extra_name VARCHAR(100) NOT NULL,

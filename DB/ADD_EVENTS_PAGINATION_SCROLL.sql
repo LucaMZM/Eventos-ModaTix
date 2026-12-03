@@ -1,4 +1,5 @@
 -- Dataset ampliado para paginación (6 por página) y bloque de eventos similares por ciudad.
+SET NAMES utf8mb4;
 START TRANSACTION;
 
 INSERT INTO events (
