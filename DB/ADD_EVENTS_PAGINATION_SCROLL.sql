@@ -400,7 +400,7 @@ AND NOT EXISTS (SELECT 1 FROM event_extras ee WHERE ee.id_event = e.id_event AND
 UPDATE events e
 SET e.poster_image = CASE e.slug
     WHEN 'modatix-runway-valencia' THEN 'https://sananastasio.com/wp-content/uploads/pasarela.jpg'
-    WHEN 'atelier-nova-collection-reveal' THEN 'https://malne.es/wp-content/uploads/2025/08/eventos-moda-lujo-madrid-2025.jpg'
+    WHEN 'atelier-nova-collection-reveal' THEN 'https://cdn.pixabay.com/photo/2023/07/07/03/45/fashion-show-8111584_1280.jpg'
     WHEN 'urban-pulse-night-gala' THEN 'https://media.gq.com.mx/photos/63cee46d7b0ce5b4c4028ada/16:9/w_2560%2Cc_limit/paris-fashion-week-otono-invierno-tendencias-para-hombre.jpg'
     WHEN 'valencia-fashion-breakfast-ss26' THEN 'https://ohmagazinerd.com/wp-content/uploads/2020/10/HOMENAJE-2.jpg'
     WHEN 'mediterranean-couture-night' THEN 'https://diorama.dam-broadcast.com/cdn-cgi/image/width=3000,format=auto/pm_11872_969_969580-i3jwmy0qj4-whr.jpg'
@@ -412,7 +412,7 @@ SET e.poster_image = CASE e.slug
     WHEN 'barcelona-street-runway' THEN 'https://diorama.dam-broadcast.com/cdn-cgi/image/width=3000,format=auto/pm_11872_1110_1110069-m1eljmrsq5-whr.jpg'
     WHEN 'barcelona-night-gala-vip' THEN 'https://sananastasio.com/wp-content/uploads/pasarela.jpg'
     WHEN 'valencia-urban-drop-launch' THEN 'https://ohmagazinerd.com/wp-content/uploads/2020/10/HOMENAJE-2.jpg'
-    WHEN 'madrid-haute-couture-session' THEN 'https://malne.es/wp-content/uploads/2025/08/eventos-moda-lujo-madrid-2025.jpg'
+    WHEN 'madrid-haute-couture-session' THEN 'https://cdn.pixabay.com/photo/2023/07/07/03/45/fashion-show-8111584_1280.jpg'
     WHEN 'barcelona-minimal-experience' THEN 'https://images.ecestaticos.com/u0vl7OCWAjjhNIw31NhvfkaEALQ=/0x0:2272x1453/1200x900/filters:fill(white):format(jpg)/f.elconfidencial.com%2Foriginal%2Fe6d%2Fac3%2Fe87%2Fe6dac3e87a2d71841a7af0f42281ca32.jpg'
     WHEN 'valencia-premium-afterparty' THEN 'https://img.lavdg.com/sc/1ZoCLOl04eI9YGmyrYgUBFT1mkM=/480x/2026/01/19/00121768836601571637679/Foto/efe_20260119_140720109.jpg'
     WHEN 'madrid-atelier-open-day' THEN 'https://media.gq.com.mx/photos/62879e10500ac81936c4851a/16:9/w_2560%2Cc_limit/dior-men-spring-2023-coleccion-desfile-looks.jpg'
@@ -442,7 +442,7 @@ SET ei.image_url = CASE e.slug
     WHEN 'valencia-fashion-breakfast-ss26' THEN 'https://sananastasio.com/wp-content/uploads/pasarela.jpg'
     WHEN 'mediterranean-couture-night' THEN 'https://media.gq.com.mx/photos/62879e10500ac81936c4851a/16:9/w_2560%2Cc_limit/dior-men-spring-2023-coleccion-desfile-looks.jpg'
     WHEN 'valencia-vip-gala-summer' THEN 'https://diorama.dam-broadcast.com/cdn-cgi/image/width=3000,format=auto/pm_11872_754_754943-w4h9fejcqd-whr.jpg'
-    WHEN 'madrid-editorial-showcase' THEN 'https://malne.es/wp-content/uploads/2025/08/eventos-moda-lujo-madrid-2025.jpg'
+    WHEN 'madrid-editorial-showcase' THEN 'https://cdn.pixabay.com/photo/2023/07/07/03/45/fashion-show-8111584_1280.jpg'
     WHEN 'madrid-runway-core' THEN 'https://img.lavdg.com/sc/1ZoCLOl04eI9YGmyrYgUBFT1mkM=/480x/2026/01/19/00121768836601571637679/Foto/efe_20260119_140720109.jpg'
     WHEN 'madrid-creative-gala' THEN 'https://diorama.dam-broadcast.com/cdn-cgi/image/width=3000,format=auto/pm_11872_1110_1110069-m1eljmrsq5-whr.jpg'
     WHEN 'barcelona-design-presentation' THEN 'https://media.gq.com.mx/photos/63cee46d7b0ce5b4c4028ada/16:9/w_2560%2Cc_limit/paris-fashion-week-otono-invierno-tendencias-para-hombre.jpg'
