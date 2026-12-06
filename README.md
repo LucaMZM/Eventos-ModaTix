@@ -64,6 +64,19 @@ docker compose up -d --build --wait
 
 ### Publicar imágenes multiarquitectura
 
+El workflow [Docker validation and publish](.github/workflows/docker.yml) construye y comprueba ambos servicios en cada pull request y push a main. Valida la sintaxis PHP, la página principal y el catálogo de eventos conectado a MySQL.
+
+Para publicar una versión nueva, crea una etiqueta semántica desde main tras comprobar el CI:
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+Tras superar la validación, GitHub Actions publica ambas imágenes para AMD64 y ARM64 en GHCR con la etiqueta `1.1.0`. La versión `1.0` del compose actual no se sobrescribe automáticamente. Para usar la nueva versión, actualiza las dos referencias `image:` de `compose.yml` al mismo número. El repositorio debe tener permiso de escritura sobre ambos paquetes de GHCR.
+
+#### Publicación manual
+
 Desde la raíz del proyecto, inicia sesión en GHCR con un token clásico de GitHub con permiso `write:packages` y publica las dos imágenes con Docker Buildx. Después, abre **Package settings** en cada paquete y elige **Change visibility → Public** para habilitar las descargas anónimas. La etiqueta OCI `org.opencontainers.image.source` vincula cada imagen con este repositorio. [Autenticación en GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry) · [Visibilidad de paquetes](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
 
 ```bash
